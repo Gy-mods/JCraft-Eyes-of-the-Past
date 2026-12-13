@@ -1,0 +1,87 @@
+plugins {
+    id 'dev.architectury.loom' version '1.10-SNAPSHOT'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = project.mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+loom {
+    silentMojangMappingsLicense()
+
+    forge {
+        mixinConfig "${project.mod_id}.mixins.json"
+
+        // `gradlew runData` writes stand data and movesets (see datagen/) to src/generated/resources,
+        // which this also adds to the mod's resources
+        dataGen {
+            mod project.mod_id
+        }
+    }
+}
+
+// The data generator's bookkeeping folder, not mod data
+sourceSets.main.resources.exclude '.cache/**'
+
+repositories {
+    maven { name = 'JCraft'; url = 'https://maven.jcraft-eoe.com/releases' }
+    maven { name = 'Architectury'; url = 'https://maven.architectury.dev/' }
+    maven { name = 'AzureDoom'; url = 'https://maven.azuredoom.com/mods' }
+    maven { name = 'KosmX'; url = 'https://maven.kosmx.dev/' }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me/' }
+    maven { name = 'Forge'; url = 'https://maven.minecraftforge.net/' }
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraft:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    forge "net.minecraftforge:forge:${project.forge_version}"
+
+    // The mod this is an addon for. Not transitive: its POM also lists mods the JCraft team only uses for testing.
+    modImplementation("net.arna:jcraft-forge:${project.jcraft_version}") { transitive = false }
+
+    // Used directly by our code: Architectury registers the stands, AzureLib animates them.
+    modImplementation "dev.architectury:architectury-forge:${project.architectury_api_version}"
+    modImplementation "mod.azure.azurelib:azurelib-neo-${project.minecraft_version}:${project.azurelib_version}"
+
+    // JCraft's other dependencies. Players get them inside the JCraft jar; they are listed here so the game
+    // also starts from Gradle/IntelliJ (runClient, runServer, runData).
+    modRuntimeOnly "dev.kosmx.player-anim:player-animation-lib-forge:${project.player_anim_version}"
+    modRuntimeOnly("me.shedaniel.cloth:cloth-config-forge:${project.cloth_config_version}") { transitive = false }
+    modRuntimeOnly "com.github.glitchfiend:TerraBlender-forge:${project.minecraft_version}-${project.terrablender_version}"
+    modRuntimeOnly "maven.modrinth:trimmed:${project.minecraft_version}-${project.trimmed_version}+forge"
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:${project.mixinextras_version}"
+}
+
+processResources {
+    def props = [
+            version        : project.version,
+            mod_id         : project.mod_id,
+            mod_name       : project.mod_name,
+            mod_authors    : project.mod_authors,
+            mod_license    : project.mod_license,
+            mod_description: project.mod_description,
+    ]
+    inputs.properties props
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand props
+    }
+}

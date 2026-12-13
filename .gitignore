@@ -1,0 +1,24 @@
+# Gradle and build output
+.gradle/
+build/
+out/
+run/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# src/generated/resources is NOT ignored on purpose: it holds the stand data and movesets that ship in the jar.
+# Only the data generator's own cache is skipped.
+src/generated/resources/.cache/
