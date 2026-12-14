@@ -21,6 +21,7 @@ The research behind it is in [docs/research](docs/research):
 | 8 | Angel of Death | Guardian of the Hypixel SkyWars Soul Well, villain of Squared Media's *Animation Life* | Own model |
 
 The first six share one humanoid base model (different skins and attachments). Details on each character are in [minecraft-creepypastas.md](docs/research/minecraft-creepypastas.md).
+The planned moves of all eight (not coded yet) are in [docs/stands/movesets.md](docs/stands/movesets.md).
 
 ## For players
 
